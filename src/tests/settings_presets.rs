@@ -341,7 +341,7 @@ fn preset_values_use_known_panel_fields() {
 
 #[test]
 fn rainbow_indentation_is_off_by_default() {
-    let (mock, mut plugin) = install_and_activate();
+    let (_mock, mut plugin) = install_and_activate();
     // install_and_activate turns indents on for the old tests; a fresh
     // plugin without that override sees the code default.
     crate::settings::read::test_clear_store();
