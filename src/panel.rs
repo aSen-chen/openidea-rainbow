@@ -29,7 +29,6 @@ pub(crate) enum Kind {
     Bool,
     Number { min: f64, max: f64, integer: bool },
     Text,
-    Color,
     Enum(&'static [&'static str]),
 }
 
@@ -39,7 +38,6 @@ impl Kind {
             Kind::Bool => "bool",
             Kind::Number { .. } => "number",
             Kind::Text => "text",
-            Kind::Color => "color",
             Kind::Enum(_) => "enum",
         }
     }
@@ -79,11 +77,6 @@ macro_rules! t {
         Field { key: $key, en: $en, zh: $zh, desc_en: $de, desc_zh: $dz, kind: Kind::Text }
     };
 }
-macro_rules! c {
-    ($key:literal, $en:literal, $zh:literal, $de:literal, $dz:literal) => {
-        Field { key: $key, en: $en, zh: $zh, desc_en: $de, desc_zh: $dz, kind: Kind::Color }
-    };
-}
 macro_rules! e {
     ($key:literal, $en:literal, $zh:literal, $de:literal, $dz:literal, [$($o:literal),+ $(,)?]) => {
         Field {
@@ -107,161 +100,19 @@ macro_rules! e {
     };
 }
 
-/// Every palette name the color pickers offer (upstream `palette::names()` order).
-const PALETTES: &[&str] = &[
-    "inherit",
-    "classic",
-    "jetbrains",
-    "rainbow-brackets",
-    "rainbow-brackets-light",
-    "vscode",
-    "pastel",
-    "vivid",
-    "neon",
-    "ocean",
-    "sunset",
-    "forest",
-    "nord",
-    "dracula",
-    "solarized",
-    "catppuccin",
-    "gruvbox",
-    "indent-rainbow",
-    "indent-rainbow-pastel",
-    "light",
-    "soft",
-    "soft-variables",
-    "soft-light",
-    "night",
-    "okabe-ito",
-    "monochrome",
-    "indent-soft",
-    "generated",
-    "custom",
-    "variables",
-];
-
-/// The settings fields in page order (groups are declared page-side).
+/// The settings fields shown on the page, in order. This is the *simple*
+/// surface: eleven core controls. Everything else keeps its built-in
+/// default (the reference preset) and is deliberately not exposed.
 pub(crate) const FIELDS: &[Field] = &[
-    // 1. Style
-    e!("preset", "Preset", "预设", "Starting point for every setting below.", "下面所有设置的起点。",
-        ["none", "reference", "comfort", "comfort-light", "night", "minimal", "focus", "intellij", "ocean", "forest",
-         "nord", "dracula", "catppuccin", "gruvbox", "solarized-light", "colorblind", "vivid"]),
-    e!("palette", "Color palette", "主调色板", "Main colors for brackets, indents and variables.", "括号、缩进与变量用的主色板。",
-        ["classic", "jetbrains", "rainbow-brackets", "rainbow-brackets-light", "vscode", "pastel", "vivid", "neon",
-         "ocean", "sunset", "forest", "nord", "dracula", "solarized", "catppuccin", "gruvbox", "indent-rainbow",
-         "indent-rainbow-pastel", "light", "soft", "soft-variables", "soft-light", "night", "okabe-ito", "monochrome",
-         "indent-soft", "generated", "custom", "variables"]),
-    // 2. Features
     b!("brackets", "Rainbow brackets", "彩虹括号", "Color (), [], {} and <> by nesting depth.", "按嵌套深度为 ()、[]、{}、<> 着色。"),
     b!("indents", "Rainbow indentation", "彩虹缩进", "Tint each indentation level of leading whitespace.", "为每级缩进的行首空白着色。"),
-    e!("indentsReach", "Indent highlight", "缩进高亮范围", "selected: the caret's block · related: every block around the caret · all: every line equally.",
-        "selected：光标所在块 · related：光标周围的块 · all：所有行。",
-        ["selected", "related", "all"]),
+    e!("indentStyle", "Indent style", "缩进样式", "block: fill each level with its color · line: thin colored guides.", "block：整级色块填充 · line：细色线。",
+        ["line", "block"]),
+    n!("indentOpacity", "Indent opacity %", "缩进不透明度 %", "0 = use the built-in value.", "0 表示使用内置值。", 0.0, 100.0),
     b!("variables", "Rainbow variables", "彩虹变量", "Give each identifier a stable color from its name.", "按名字为每个标识符分配稳定颜色。"),
     b!("caretMatch", "Highlight bracket pair at caret", "高亮光标处括号对", "Highlight the bracket pair next to the caret.", "高亮光标旁的成对括号。"),
-    b!("tagNames", "Rainbow tag names", "彩虹标签名", "Color HTML/XML tag names by nesting depth.", "按嵌套深度为 HTML/XML 标签名着色。"),
-    // 3. Colors
-    t!("customColors", "Custom colors", "自定义颜色", "Comma-separated #rrggbb colors used when a palette is 'custom'.", "调色板选 custom 时使用的颜色，逗号分隔 #rrggbb。"),
-    n!("colors", "Depth colors", "层级颜色数", "Distinct colors for nesting levels (default 5).", "嵌套层级的颜色数量（默认 5）。", 1.0, 32.0),
-    n!("lightThemeDarken", "Light theme darkening %", "浅色主题加深 %", "Colors are darkened by this much on light themes.", "浅色主题下颜色加深的百分比。", 0.0, 90.0),
-    e!("generatorHue", "Generated hue", "生成色相", "How levels past the palette are colored.", "超出调色板的层级如何取色。",
-        ["palette", "random", "red", "orange", "yellow", "green", "blue", "purple", "pink", "monochrome"]),
-    e!("generatorLuminosity", "Generated luminosity", "生成亮度", "Brightness of generated colors.", "生成颜色的亮度。",
-        ["auto", "bright", "light", "dark", "random"]),
-    e!("bracketsPalette", "Bracket palette", "括号调色板", "Colors for brackets; inherit uses the main palette.", "括号用色；inherit 表示跟随主调色板。", PALETTES),
-    e!("indentsPalette", "Indent palette", "缩进调色板", "Colors for indentation; inherit uses the main palette.", "缩进用色；inherit 表示跟随主调色板。", PALETTES),
-    e!("variablesPalette", "Variable palette", "变量调色板", "Colors for variables; inherit uses the main palette.", "变量用色；inherit 表示跟随主调色板。", PALETTES),
-    e!("roundBracketsPalette", "() palette", "() 调色板", "Own colors for ().", "圆括号专用配色。", PALETTES),
-    e!("squareBracketsPalette", "[] palette", "[] 调色板", "Own colors for [].", "方括号专用配色。", PALETTES),
-    e!("curlyBracketsPalette", "{} palette", "{} 调色板", "Own colors for {}.", "花括号专用配色。", PALETTES),
-    e!("angleBracketsPalette", "<> palette", "<> 调色板", "Own colors for <>.", "尖括号专用配色。", PALETTES),
-    // 4. Bracket kinds
-    b!("roundBrackets", "Color ( )", "圆括号 ( )", "Rainbow round brackets.", "为圆括号着色。"),
-    b!("squareBrackets", "Color [ ]", "方括号 [ ]", "Rainbow square brackets.", "为方括号着色。"),
-    b!("curlyBrackets", "Color { }", "花括号 { }", "Rainbow curly braces.", "为花括号着色。"),
-    b!("angleBrackets", "Color < >", "尖括号 < >", "Rainbow angle brackets.", "为尖括号着色。"),
-    e!("angleBracketsMode", "Angle detection", "尖括号识别", "generics: only type-parameter lists like Vec<T>; all: every < > pair.", "generics：仅泛型列表如 Vec<T>；all：所有成对尖括号。",
-        ["generics", "all"]),
-    b!("bracketDepthPerKind", "Depth per kind", "按括号种类计深度", "Each kind counts its own nesting.", "每种括号单独计算嵌套深度。"),
-    b!("bracketsSkipFirstLevel", "Skip first level", "跳过最外层", "Leave the outermost brackets uncolored.", "最外层括号不着色。"),
-    // 5. Arrows & lambdas
-    b!("arrows", "Rainbow arrows", "彩虹箭头", "Color =>, -> and match arms by depth.", "按深度为 =>、-> 与 match 分支着色。"),
-    t!("arrowTokens", "Arrow tokens", "箭头符号", "auto picks by language, or list tokens like =>, ->.", "auto 按语言选择，或列出符号如 =>, ->。"),
-    b!("anonymousFunctions", "Rainbow lambdas", "彩虹匿名函数", "Color anonymous function keywords and closure pipes.", "为匿名函数关键字与闭包竖线着色。"),
-    // 6. Backgrounds
-    n!("bracketTintOpacity", "Bracket tint %", "括号底色 %", "Tint where the editor shows no plugin text colors (Python, huge files).", "编辑器文字色不可用时（Python、超大文件）的底色浓度。", 5.0, 100.0),
-    n!("bracketBackgroundOpacity", "Bracket background %", "括号背景 %", "Strength of the bracket background with 'all'.", "背景模式为 all 时括号背景的浓度。", 1.0, 100.0),
-    e!("bracketBackgroundMode", "Bracket background", "括号背景模式", "none / selected: the caret pair / all: every bracket.", "none：无 · selected：光标括号对 · all：全部括号。",
-        ["none", "selected", "all"]),
-    b!("highlightUnmatched", "Highlight unmatched", "高亮未闭合括号", "Brackets without a partner use the unmatched color.", "没有配对的括号使用未闭合颜色。"),
-    c!("unmatchedColor", "Unmatched color", "未闭合颜色", "#rrggbb color for unmatched brackets.", "未闭合括号的 #rrggbb 颜色。"),
-    // 7. Caret pair
-    e!("caretMatchStyle", "Caret pair style", "光标括号对样式", "tint: bracket-colored background; inverse: swapped colors.", "tint：括号色背景；inverse：反转颜色。",
-        ["inverse", "tint"]),
-    n!("caretMatchOpacity", "Caret pair tint %", "光标括号对底色 %", "Background strength of the tint style.", "tint 样式的背景浓度。", 5.0, 100.0),
-    c!("caretMatchTextColor", "Caret pair text", "光标括号对文字色", "'auto' picks black or white for contrast, or #rrggbb.", "auto 自动取黑或白，也可填 #rrggbb。"),
-    // 8. Scope
-    b!("scopeHighlight", "Highlight block", "高亮所在块", "Tint every row of the block around the caret.", "为光标所在块的每一行着色。"),
-    b!("scopeIndent", "Light block indents", "点亮块内缩进", "Light the whole indentation of every row in the block.", "点亮块内每一行的缩进。"),
-    b!("scopeRestrain", "Dim outside block", "暗显块外代码", "Dim everything outside the block.", "将块外的内容调暗。"),
-    e!("scopeTarget", "Scope target", "作用域目标", "block: the enclosing { }; bracket: the innermost pair.", "block：所在 { } 块；bracket：最内层括号对。",
-        ["block", "bracket"]),
-    n!("scopeOpacity", "Scope background %", "作用域背景 %", "Strength of the block background tint.", "块背景色的浓度。", 1.0, 100.0),
-    n!("scopeRestrainStrength", "Dim strength %", "暗显强度 %", "Opacity of the dimming color outside the block.", "块外暗显颜色的不透明度。", 5.0, 100.0),
-    c!("scopeRestrainColor", "Dim color", "暗显颜色", "Color drawn over text outside the block.", "覆盖块外文字的颜色。"),
-    b!("scopeClearOnEdit", "Clear scope on edit", "编辑时清除作用域", "Clear a command-toggled scope when the file is edited.", "编辑文件时自动清除命令切换的作用域。"),
-    // 9. Blocks
-    e!("blockFill", "Block fill", "块填充", "Tint inside { } blocks with the block's depth color.", "用块的层级色填充 { } 内部。",
-        ["none", "current", "all"]),
-    n!("blockFillOpacity", "Block fill %", "块填充浓度 %", "Strength of the fill (kept faint).", "块填充的浓度（保持淡雅）。", 1.0, 20.0),
-    b!("blockSkipTopLevel", "Skip top-level blocks", "跳过顶层块", "No fill for top-level blocks.", "顶层块不填充。"),
-    // 10. Indent look
-    n!("indentGuideOpacity", "Caret block strength %", "光标块强度 %", "Strength of the caret's block color.", "光标所在块颜色的强度。", 1.0, 100.0),
-    e!("indentGuideColor", "Caret block color", "光标块颜色", "bracket: the block's bracket color · indent: the level's indent color.", "bracket：块的括号色 · indent：层级的缩进色。",
-        ["bracket", "indent"]),
-    b!("indentBaseTint", "Rainbow on every indent", "所有缩进保持淡彩虹", "A faint rainbow on every indent; caret blocks are stronger.", "所有缩进保持淡彩虹，光标块更醒目。"),
-    b!("indentGuideFade", "Fade outer blocks", "外层渐淡", "In related mode, outer blocks are fainter.", "related 模式下越外层越淡。"),
-    e!("indentStyle", "Indent style", "缩进样式", "line: thin colored guides · block: filled blocks.", "line：细色线 · block：色块填充。",
-        ["line", "block"]),
-    n!("indentOpacity", "Indent opacity %", "缩进不透明度 %", "0 = use the preset's value.", "0 表示沿用预设值。", 0.0, 100.0),
-    e!("indentCurrentStyle", "Caret indent block", "光标缩进块", "guide: one-column line · full: the whole indent · off: none.", "guide：单列线 · full：整段缩进 · off：无。",
-        ["off", "guide", "full"]),
-    n!("indentCurrentOpacity", "Caret indent opacity %", "光标缩进不透明度 %", "0 = use the preset's value.", "0 表示沿用预设值。", 0.0, 100.0),
-    // 11. Indent width
-    b!("indentWidthAuto", "Detect indent width", "自动检测缩进宽度", "Use each file's own indent unit (2, 4, …).", "使用文件自身的缩进单位（2、4…）。"),
-    n!("indentWidth", "Indent width (spaces)", "缩进宽度（空格）", "How many spaces form one level.", "多少个空格构成一级缩进。", 1.0, 16.0),
-    t!("indentIgnoreLinesStartingWith", "Ignore lines starting with", "忽略起始为…的行", "Comma-separated prefixes with no indent color.", "逗号分隔的前缀，这些行不着缩进色。"),
-    // 12. Broken indentation
-    b!("indentErrorHighlight", "Highlight broken indentation", "高亮错误缩进", "Leading spaces that do not fill a level use the error color.", "未能填满一级的行首空格用错误色。"),
-    c!("indentErrorColor", "Broken indentation color", "错误缩进颜色", "#rrggbb color for partial indentation.", "部分缩进的 #rrggbb 颜色。"),
-    n!("indentErrorOpacity", "Wrong-indent opacity %", "错误缩进不透明度 %", "0 = same as indent opacity (at least 40).", "0 表示与缩进不透明度相同（至少 40）。", 0.0, 100.0),
-    // 13. Variable coloring
-    e!("variablesColorMode", "Color mode", "着色模式", "distinct: per-name hues · palette: hashed into the palette.", "distinct：每个名字独立色相 · palette：散列到调色板。",
-        ["distinct", "palette"]),
-    n!("variablesColors", "Variable colors", "变量颜色数", "How many palette colors names spread over.", "变量名分布到的颜色数量。", 1.0, 64.0),
-    b!("variablesNeighborDistinct", "Distinct nearby variables", "邻近变量不同色", "Names used close together never share a color.", "邻近使用的名字永不共色。"),
-    n!("variablesNeighborLines", "Neighbor distance (lines)", "邻近判定行数", "Within this many lines counts as neighbors (0 = same line).", "多少行内算邻近（0 表示同一行）。", 0.0, 50.0),
-    e!("variablesBackgroundMode", "Variable backgrounds", "变量背景", "none / selected: the caret's variable / all.", "none：无 · selected：光标处变量 · all：全部。",
-        ["none", "selected", "all"]),
-    // 14. Variable skips
-    n!("variablesMinLength", "Minimum name length", "最小名字长度", "Shorter names stay uncolored.", "更短的名字不着色。", 1.0, 32.0),
-    b!("variablesSkipKeywords", "Skip keywords", "跳过关键字", "Keywords and primitive types stay uncolored.", "关键字与基本类型不着色。"),
-    b!("variablesSkipCapitalized", "Skip capitalized", "跳过大写开头", "Type-like names (String, MyClass) stay uncolored.", "类型风格的名字（String、MyClass）不着色。"),
-    b!("variablesSkipCalls", "Skip functions", "跳过函数名", "Names followed by ( or ! stay uncolored.", "后跟 ( 或 ! 的名字不着色。"),
-    b!("variablesSkipTypes", "Skip type names", "跳过类型名", "Leave type names to the theme.", "类型名交给主题着色。"),
-    // 15. Doc comments
-    b!("variablesDocParams", "Color doc parameters", "注释参数着色", "Color @param names in doc comments.", "为文档注释中的 @param 名着色。"),
-    n!("variablesDocTint", "Doc parameter tint %", "注释参数底色 %", "Background behind parameter names in doc comments.", "文档注释参数名的背景浓度。", 0.0, 100.0),
-    // 16. Avoid colors
-    t!("variablesAvoidColors", "Colors variables avoid", "变量避让颜色", "Theme colors variable colors keep away from.", "变量颜色避让的主题色。"),
-    n!("variablesAvoidHue", "Minimum hue distance", "最小色相距离", "Degrees on the color wheel.", "色轮上的角度。", 0.0, 60.0),
-    // 17. Tags & advanced
-    t!("tagNameExtensions", "Tag file extensions", "标签文件扩展名", "Extensions where tag names are colored.", "为标签名着色的文件扩展名。"),
-    n!("tagNameBackgroundOpacity", "Tag background %", "标签背景 %", "Tag names show as a background tint.", "标签名以背景色呈现。", 0.0, 100.0),
     b!("skipComments", "Skip comments", "跳过注释", "No colors inside comments.", "注释内容不着色。"),
     b!("skipStrings", "Skip strings", "跳过字符串", "No colors inside string literals.", "字符串字面量不着色。"),
-    n!("maxFileSize", "Max file size (chars)", "最大文件大小（字符）", "Larger files stay uncolored.", "超过此大小的文件不着色。", 1000.0, 200000000.0),
     t!("disabledExtensions", "Disabled extensions", "停用的扩展名", "Extensions or languages where nothing is colored.", "这些扩展名/语言完全不着色。"),
 ];
 
@@ -287,7 +138,7 @@ fn panel_settings_json() -> serde_json::Value {
             (_, None) => serde_json::Value::Null,
             (Kind::Bool, Some(v)) => serde_json::Value::Bool(v == "true"),
             (Kind::Number { .. }, Some(v)) => serde_json::from_str::<serde_json::Value>(&v).unwrap_or(serde_json::Value::Null),
-            (Kind::Enum(_), Some(v)) | (Kind::Text, Some(v)) | (Kind::Color, Some(v)) => {
+            (Kind::Enum(_), Some(v)) | (Kind::Text, Some(v)) => {
                 serde_json::from_str::<serde_json::Value>(&v).unwrap_or(serde_json::Value::Null)
             }
         };
@@ -340,10 +191,6 @@ fn validate(f: &Field, value: &serde_json::Value) -> bool {
             (*min..=*max).contains(&v) && (!*integer || num.is_i64() || num.as_f64().map_or(false, |x| x.fract() == 0.0))
         }
         (Kind::Text, serde_json::Value::String(s)) => s.len() <= 2000,
-        (Kind::Color, serde_json::Value::String(s)) => {
-            let body = s.strip_prefix('#').unwrap_or(s);
-            (body.len() == 6) && body.chars().all(|c| c.is_ascii_hexdigit())
-        }
         (Kind::Enum(options), serde_json::Value::String(s)) => options.contains(&s.as_str()),
         _ => false,
     }

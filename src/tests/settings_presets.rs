@@ -326,13 +326,26 @@ fn generated_palettes_and_per_kind_extension_work() {
 }
 
 #[test]
-fn preset_values_use_known_panel_fields() {
-    let field_keys: std::collections::HashSet<&str> = crate::panel::FIELDS.iter().map(|f| f.key).collect();
+fn preset_values_use_known_engine_keys() {
+    // Presets may set keys the simple panel deliberately hides: they only
+    // need to be keys the settings loader resolves.
+    let loader_keys: std::collections::HashSet<&str> = [
+        "palette", "colors", "indentsPalette", "indentsReach", "indentStyle", "indentOpacity",
+        "indentErrorColor", "indentErrorOpacity", "indentIgnoreLinesStartingWith", "tagNames",
+        "variablesColorMode", "bracketTintOpacity", "scopeHighlight", "scopeOpacity",
+        "caretMatchOpacity", "tagNameBackgroundOpacity", "lightThemeDarken", "variablesPalette",
+        "scopeRestrain", "scopeRestrainStrength", "unmatchedColor", "indentErrorColor",
+        "variables", "brackets", "indents", "caretMatch", "skipComments", "skipStrings",
+        "disabledExtensions", "indentWidthAuto", "variablesNeighborDistinct",
+    ]
+    .into_iter()
+    .collect();
     for (preset, _, values) in crate::presets::PRESETS {
         for &(k, v) in *values {
-            assert!(field_keys.contains(k), "{preset}: unknown key {k}");
-            let field = crate::panel::FIELDS.iter().find(|f| f.key == k).unwrap();
-            if let crate::panel::Kind::Enum(options) = &field.kind {
+            assert!(loader_keys.contains(k), "{preset}: unknown key {k}");
+            if let Some(field) = crate::panel::FIELDS.iter().find(|f| f.key == k)
+                && let crate::panel::Kind::Enum(options) = &field.kind
+            {
                 assert!(options.contains(&v), "{preset}.{k} = {v:?} not in the field's options");
             }
         }
