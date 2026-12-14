@@ -185,7 +185,7 @@ fn missing_capability_renders_nothing() {
     let mock = MockHost::install().with_capabilities(&[]);
     mock.open_editor("/a.rs", "rust", "fn main() {}", &[]);
     let mut plugin = RainbowThings::default();
-    plugin.activate(&mock.context("hwajin.rainbow-things")).unwrap();
+    plugin.activate(&mock.context("asen-chen.rainbow")).unwrap();
     assert!(mock.styled_decorations().is_empty());
     assert!(mock.subscriptions().is_empty());
 }
@@ -265,7 +265,7 @@ fn every_preset_uses_known_palettes() {
 }
 
 #[test]
-fn reset_to_defaults_restores_upstream_defaults_and_allows_new_edits() {
+fn reset_to_defaults_restores_builtin_defaults_and_allows_new_edits() {
     let mock = MockHost::install().with_capabilities(&["project.read", "editor.read", "events", "storage"]);
     mock.add_project(ROOT);
     mock.set_setting("preset", "\"dracula\"");

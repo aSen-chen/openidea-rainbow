@@ -1,4 +1,4 @@
-//! Rainbow Things — rainbow brackets, indentation and variables for every language.
+//! Rainbow — rainbow brackets, indentation and variables for every language.
 //!
 //! Two host channels, because each paints only one thing:
 //! - **Syntax decorations** (API 1.20) set the *text* color of brackets and
@@ -41,13 +41,13 @@ use settings::Settings;
 use state::FileState;
 
 /// The one styled decoration set (backgrounds).
-const SET: &str = "rainbow-things";
+const SET: &str = "rainbow";
 /// The caret pair and scope: a separate, tiny set so a caret move
 /// republishes a few items instead of every indent and bracket.
-const CARET_SET: &str = "rainbow-things-caret";
+const CARET_SET: &str = "rainbow-caret";
 /// Text colors for the first visible lines until the host asks for syntax
 /// marks (see `render::prime`); emptied once the file is marked.
-const PRIME_SET: &str = "rainbow-things-prime";
+const PRIME_SET: &str = "rainbow-prime";
 /// The tool window id of the bilingual settings panel.
 pub(crate) const PANEL_VIEW: &str = "rainbow-settings";
 

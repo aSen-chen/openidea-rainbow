@@ -11,7 +11,7 @@ pub(crate) const PRESETS: &[Preset] = &[
     ("none", "Plain defaults.", &[]),
     (
         "reference",
-        "Upstream plugin defaults: Rainbow Brackets (Darcula, 5 levels), Indent Rainbow (Pastel 15%, all lines) and Rainbow Variable.",
+        "Built-in look: rainbow brackets (5 levels), pastel indent tints and stable variable colors.",
         &[
             ("palette", "rainbow-brackets"),
             ("colors", "5"),

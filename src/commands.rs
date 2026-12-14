@@ -56,7 +56,7 @@ impl RainbowThings {
                 // runs, so the sample opens with what is on screen.
                 let lang = host::setting_string("previewLanguage").unwrap_or_else(|| "typescript".into());
                 let (ext, text) = preview::sample(lang.trim());
-                let project = ctx.project().ok_or_else(|| Error::Invalid("Open a project to preview Rainbow Things.".into()))?;
+                let project = ctx.project().ok_or_else(|| Error::Invalid("Open a project to preview Rainbow.".into()))?;
                 let rel = format!(".openidea/rainbow-preview/preview.{ext}");
                 if let Err(e) = project.write_file(&rel, text) {
                     // `project.write` is optional: send the user to grant it.

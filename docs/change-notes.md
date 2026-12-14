@@ -1,10 +1,15 @@
-# 0.1.0
+# Rainbow — first release notes
 
-- First release of this fork (based on Rainbow Things 0.14.9).
-- Settings moved into a bilingual tool window: 中文 by default with a one-click
-  中/EN switch; every label, description, option and notice follows the choice.
-- Rainbow indentation is now **off by default**; turn it on in settings
+- Rainbow brackets, variables and caret-pair highlight for every language the
+  editor parses; comments and strings stay plain (switchable).
+- Rainbow indentation, **off by default**; enable it in settings
   (彩虹缩进 / Rainbow indentation).
-- New *Open Settings* command (Ctrl+Alt+R) and Tools menu entries.
+- Bilingual settings tool window: Chinese by default with a one-click 中/EN
+  switch; every label, description and notice follows the choice.
+- **Simple by design**: 11 core controls on the page (feature switches, indent
+  style/opacity, skips, disabled extensions); colors keep the built-in defaults.
+- *Open Settings* command (Ctrl+Alt+R / Meta+Alt+R) and Tools menu entries.
+- `[{}]` mark: a rainbow-gradient bracket-brace icon for the tool window and
+  the marketplace card.
 - Chinese catalog (`locales/zh-CN.json`) translates command and menu titles in
   the IDE's Chinese UI.

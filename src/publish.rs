@@ -17,7 +17,7 @@ impl RainbowThings {
             Ok(()) => state.caret_published = Some(digest),
             Err(e) => {
                 state.caret_published = None;
-                host::log(LogLevel::Warn, &format!("rainbow-things: caret set for {path} failed: {e:?}"));
+                host::log(LogLevel::Warn, &format!("rainbow: caret set for {path} failed: {e:?}"));
             }
         }
     }
@@ -54,10 +54,10 @@ impl RainbowThings {
             }
             Err(e) => {
                 let msg = format!("{path}: {n} items failed: {e:?}");
-                host::log(LogLevel::Warn, &format!("rainbow-things: {msg}"));
+                host::log(LogLevel::Warn, &format!("rainbow: {msg}"));
                 if !self.notified {
                     self.notified = true;
-                    host::notify(NotificationLevel::Warning, "Rainbow Things", &msg);
+                    host::notify(NotificationLevel::Warning, "Rainbow", &msg);
                 }
                 self.report.push(format!("FAILED {msg}"));
             }
@@ -91,7 +91,7 @@ impl RainbowThings {
             Ok(()) => state.prime_published = Some(d),
             Err(e) => {
                 state.prime_published = None;
-                host::log(LogLevel::Warn, &format!("rainbow-things: prime set for {path} failed: {e:?}"));
+                host::log(LogLevel::Warn, &format!("rainbow: prime set for {path} failed: {e:?}"));
             }
         }
     }

@@ -340,7 +340,7 @@ impl Settings {
             match_inverse: s_str("caretMatchStyle", "tint") == "inverse",
             match_text: s_color("caretMatchTextColor", "auto"),
             match_tint: s_num("caretMatchOpacity", 45.0, 5.0, 100.0) as u32,
-            // Rainbow indentation is opt-in here (upstream defaulted to on).
+            // Rainbow indentation is opt-in: it starts off.
             indents: s_bool("indents", false),
             indent_selected: indents_reach != "all",
             indent_related: indents_reach == "related",
