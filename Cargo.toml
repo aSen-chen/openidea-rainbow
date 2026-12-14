@@ -1,0 +1,31 @@
+[package]
+name = "openidea-plugin-asen-chen-rainbow"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# A plugin builds on its own (target wasm32-wasip2), outside any IDE workspace.
+# The vendored SDK keeps its own standalone workspace.
+[workspace]
+exclude = ["sdk"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+openidea-plugin = { path = "sdk/openidea-plugin" }
+serde_json = "1"
+
+[profile.release]
+# Speed over size: the plugin re-scans a file on every edit.
+opt-level = 3
+lto = true
+strip = true
+codegen-units = 1
+panic = "abort"
+# Release speed with integer overflow checks, for tests: `cargo test --profile checked`.
+[profile.checked]
+inherits = "release"
+overflow-checks = true
+lto = false
+codegen-units = 16

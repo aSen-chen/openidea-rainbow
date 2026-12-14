@@ -1,0 +1,93 @@
+id = "asen-chen.rainbow"
+name = "Rainbow"
+version = "0.1.0"
+description = "Rainbow brackets, indentation guides, variables, lambdas and scope highlight."
+description-file = "docs/overview.md"
+change-notes-file = "docs/change-notes.md"
+authors = ["aSen-chen"]
+license = "MIT"
+categories = ["tools"]
+engines.openidea = "^1.20"
+wasm = "dist/plugin.wasm"
+icon = "assets/icon.svg"
+activation = ["on-language:*", "on-schedule:60", "on-view:rainbow-settings", "on-command:*"]
+
+[capabilities]
+required = ["project.read", "editor.read", "events", "storage"]
+# Only for the settings preview, which writes a sample under .openidea/.
+optional = ["project.write"]
+[capabilities.reasons]
+"project.write" = "Writes a preview sample file under .openidea/ so the settings page can show the effect."
+"storage" = "Keeps your settings and UI language (中文/EN) across restarts."
+
+[[contributes.commands]]
+id = "refresh"
+title = "Rainbow: Refresh Current File"
+category = "Rainbow"
+
+[[contributes.commands]]
+id = "refresh-all"
+title = "Rainbow: Refresh All Editors"
+category = "Rainbow"
+
+[[contributes.commands]]
+id = "preview"
+title = "Rainbow: Open Preview"
+category = "Rainbow"
+
+[[contributes.commands]]
+id = "settings"
+title = "Rainbow: Open Settings"
+category = "Rainbow"
+
+[[contributes.commands]]
+id = "scope-highlight"
+title = "Rainbow: Highlight Current Scope (toggle)"
+category = "Rainbow"
+when = "editorFocus"
+
+[[contributes.commands]]
+id = "scope-restrain"
+title = "Rainbow: Dim Outside Current Scope (toggle)"
+category = "Rainbow"
+when = "editorFocus"
+
+[[contributes.commands]]
+id = "scope-clear"
+title = "Rainbow: Clear Scope Highlight"
+category = "Rainbow"
+
+[[contributes.commands]]
+id = "palettes"
+title = "Rainbow: List Palettes"
+category = "Rainbow"
+
+[[contributes.commands]]
+id = "reset-defaults"
+title = "Rainbow: Reset to Defaults"
+category = "Rainbow"
+
+# Text colors of brackets and identifiers for every language the editor parses.
+[[contributes.providers]]
+kinds = ["syntax-decorations"]
+languages = ["*"]
+
+# Bilingual settings tool window (中文 default, 中/EN button on the page).
+[[contributes.views]]
+id = "rainbow-settings"
+title = "Rainbow"
+icon = "toolwindow-services"
+location = "bottom"
+web = "web/index.html"
+
+[[contributes.keymaps]]
+command = "settings"
+key = "Ctrl+Alt+R"
+
+[[contributes.menus]]
+menu = "tools"
+command = "settings"
+
+[[contributes.menus]]
+menu = "tools"
+command = "reset-defaults"

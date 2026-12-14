@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Rainbow</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100vh; display: flex; flex-direction: column;
+    background: var(--openidea-bg); color: var(--openidea-fg);
+    font-family: var(--openidea-font-ui, system-ui, sans-serif);
+    font-size: var(--openidea-font-size, 13px);
+  }
+  header {
+    display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+    border-bottom: 1px solid var(--openidea-border); flex: none;
+    min-height: var(--openidea-corner-inset-height, 0px);
+    padding-right: var(--openidea-corner-inset-width, 0px);
+  }
+  button {
+    font: inherit; padding: 3px 9px; border-radius: 4px; cursor: pointer;
+    border: 1px solid var(--openidea-border); background: var(--openidea-bg-elevated);
+    color: var(--openidea-fg);
+  }
+  button:hover { background: var(--openidea-bg-hover); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { border-color: var(--openidea-accent); color: var(--openidea-accent); }
+  #lang { min-width: 44px; font-size: 12px; }
+  .spacer { flex: 1; }
+  .badge { font-size: 11px; padding: 1px 6px; border-radius: 8px; background: var(--openidea-bg-hover); color: var(--openidea-fg-muted); }
+  #search {
+    font: inherit; padding: 3px 8px; border-radius: 4px; min-width: 140px; flex: 1; max-width: 260px;
+    border: 1px solid var(--openidea-border); background: var(--openidea-bg-elevated); color: var(--openidea-fg);
+  }
+  main { flex: 1; overflow: auto; padding: 8px 12px 24px; }
+  .group { margin: 14px 0 4px; font-weight: 600; font-size: 12px; color: var(--openidea-fg-muted); text-transform: uppercase; letter-spacing: .04em; }
+  .row { display: flex; align-items: flex-start; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--openidea-border); }
+  .row.hide { display: none; }
+  .row > label { width: 42%; min-width: 180px; flex: none; cursor: default; }
+  .row > label .t { display: block; }
+  .row > label .d { display: block; font-size: 11px; color: var(--openidea-fg-muted); margin-top: 1px; }
+  .row > .ctl { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  select, input[type="text"], input[type="number"] {
+    font: inherit; padding: 3px 6px; border-radius: 4px; max-width: 100%;
+    border: 1px solid var(--openidea-border); background: var(--openidea-bg-elevated); color: var(--openidea-fg);
+  }
+  input[type="text"] { width: 100%; }
+  input[type="number"] { width: 90px; }
+  input[type="color"] { width: 34px; height: 22px; padding: 0; border: 1px solid var(--openidea-border); border-radius: 3px; background: none; }
+  input[type="range"] { flex: 1; }
+  .row output { width: 44px; text-align: right; font-variant-numeric: tabular-nums; color: var(--openidea-fg-muted); }
+  .row .reset { font-size: 11px; padding: 1px 6px; }
+  .row .reset.hide { display: none; }
+  .modified { border-left: 2px solid var(--openidea-accent); padding-left: 6px; }
+  footer {
+    flex: none; display: flex; gap: 8px; align-items: center; padding: 6px 8px;
+    border-top: 1px solid var(--openidea-border);
+  }
+  #notice { color: var(--openidea-info, #4aa3ff); font-size: 12px; }
+  #notice.err { color: var(--openidea-danger, #f85149); }
+  .hint { color: var(--openidea-fg-muted); font-size: 11px; margin-right: auto; }
+</style>
+</head>
+<body>
+<header>
+  <button id="lang" title="切换界面语言 / Switch UI language">EN</button>
+  <input id="search" type="text" autocomplete="off">
+  <span class="spacer"></span>
+  <span class="badge" id="count"></span>
+</header>
+<main id="page"></main>
+<footer>
+  <span class="hint" id="hint"></span>
+  <span id="notice"></span>
+  <button id="reset"></button>
+  <button id="apply" class="primary"></button>
+  <button id="preview"></button>
+</footer>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  // State pushed by the plugin: language, current values, field metadata.
+  let state = { lang: "zh", settings: {}, fields: [] };
+  // Local edits not yet applied: key → value (null = back to default).
+  let edits = {};
+  // Page-side defaults shown when the plugin has no stored value; mirrors
+  // Settings::load's built-in defaults (indents intentionally off).
+  const DEFAULTS = {
+    preset: "reference", palette: "rainbow-brackets",
+    brackets: true, indents: false, indentsReach: "all", variables: true, caretMatch: true, tagNames: false,
+    customColors: "", colors: 5, lightThemeDarken: 35,
+    generatorHue: "palette", generatorLuminosity: "auto",
+    bracketsPalette: "inherit", indentsPalette: "indent-rainbow-pastel", variablesPalette: "variables",
+    roundBracketsPalette: "inherit", squareBracketsPalette: "inherit", curlyBracketsPalette: "inherit", angleBracketsPalette: "inherit",
+    roundBrackets: true, squareBrackets: true, curlyBrackets: true, angleBrackets: true, angleBracketsMode: "generics",
+    bracketDepthPerKind: true, bracketsSkipFirstLevel: false,
+    arrows: true, arrowTokens: "auto", anonymousFunctions: true,
+    bracketTintOpacity: 35, bracketBackgroundOpacity: 20, bracketBackgroundMode: "none",
+    highlightUnmatched: true, unmatchedColor: "#ff1744",
+    caretMatchStyle: "tint", caretMatchOpacity: 45, caretMatchTextColor: "auto",
+    scopeHighlight: false, scopeIndent: false, scopeRestrain: false, scopeTarget: "block",
+    scopeOpacity: 6, scopeRestrainStrength: 55, scopeRestrainColor: "#7f7f7f", scopeClearOnEdit: false,
+    blockFill: "none", blockFillOpacity: 6, blockSkipTopLevel: false,
+    indentGuideOpacity: 20, indentGuideColor: "bracket", indentBaseTint: true, indentGuideFade: false,
+    indentStyle: "block", indentOpacity: 0, indentCurrentStyle: "guide", indentCurrentOpacity: 0,
+    indentWidthAuto: true, indentWidth: 4, indentIgnoreLinesStartingWith: "//, *",
+    indentErrorHighlight: true, indentErrorColor: "#802020", indentErrorOpacity: 30,
+    variablesColorMode: "palette", variablesColors: 12, variablesNeighborDistinct: true, variablesNeighborLines: 3,
+    variablesBackgroundMode: "none", variablesMinLength: 2,
+    variablesSkipKeywords: true, variablesSkipCapitalized: true, variablesSkipCalls: true, variablesSkipTypes: true,
+    variablesDocParams: true, variablesDocTint: 45,
+    variablesAvoidColors: "#cf8e6d, #56a8f5, #6aab73, #2aacb8", variablesAvoidHue: 22,
+    tagNameExtensions: "html,htm,xml,xhtml,svg,vue,svelte,jsx,tsx,xaml,axaml,plist",
+    tagNameBackgroundOpacity: 15, skipComments: true, skipStrings: true,
+    maxFileSize: 50000000, disabledExtensions: "",
+  };
+
+  // --- UI strings ------------------------------------------------------------
+  const I18N = {
+    zh: {
+      search: "搜索设置…", empty: "没有匹配的设置项",
+      count: (n, m) => `已修改 ${n} / 共 ${m} 项`,
+      modified: "已修改", resetField: "还原",
+      reset: "恢复默认", apply: "应用", preview: "打开预览",
+      hint: "修改后需点「应用」生效；打 ✎ 的项与默认值不同。",
+      saved: (n) => `已保存 ${n} 项设置`,
+      resetDone: "已恢复默认设置。修改任意一项即可再次生效。",
+      langSaved: (l) => (l === "zh" ? "界面语言：中文" : "界面语言：English"),
+      previewHint: "预览需要可选权限 project.write",
+      groups: {
+        style: "样式", features: "功能", colors: "颜色", kinds: "括号种类", arrows: "箭头与匿名函数",
+        backgrounds: "背景", unmatched: "未闭合括号", pair: "光标括号对", scope: "作用域", blocks: "块填充",
+        indentLook: "缩进外观", indentWidth: "缩进宽度", indentError: "错误缩进",
+        varColor: "变量着色", varSkip: "变量跳过", doc: "文档注释", avoid: "避让颜色", advanced: "标签与限制",
+      },
+      // Enum option labels (shown next to the raw value).
+      options: {
+        "none": "无", "selected": "光标处", "all": "全部", "current": "光标块", "off": "关闭",
+        "reference": "参考（上游默认）", "comfort": "舒适（深色）", "comfort-light": "舒适（浅色）",
+        "night": "夜间", "minimal": "极简", "focus": "专注", "intellij": "IntelliJ", "ocean": "海洋",
+        "forest": "森林", "nord": "Nord", "dracula": "Dracula", "catppuccin": "Catppuccin",
+        "gruvbox": "Gruvbox", "solarized-light": "Solarized 浅色", "colorblind": "色盲友好", "vivid": "鲜艳",
+        "line": "细线", "block": "色块", "guide": "单列线", "full": "整段缩进",
+        "bracket": "括号色", "indent": "缩进色", "generics": "仅泛型", "inverse": "反转", "tint": "底色",
+        "distinct": "独立色相", "palette": "调色板", "related": "周边块",
+        "auto": "自动", "bright": "明亮", "light": "浅", "dark": "深", "random": "随机",
+        "red": "红", "orange": "橙", "yellow": "黄", "green": "绿", "blue": "蓝", "purple": "紫", "pink": "粉",
+        "monochrome": "单色", "inherit": "跟随主色板",
+      },
+    },
+    en: {
+      search: "Search settings…", empty: "No matching settings",
+      count: (n, m) => `${n} modified of ${m}`,
+      modified: "modified", resetField: "Reset",
+      reset: "Reset to Defaults", apply: "Apply", preview: "Open Preview",
+      hint: "Click Apply to take changes home; ✎ marks values that differ from the default.",
+      saved: (n) => `Saved ${n} setting(s)`,
+      resetDone: "Settings reset to defaults. Edit a value to change it again.",
+      langSaved: (l) => (l === "zh" ? "界面语言：中文" : "UI language: English"),
+      previewHint: "Preview needs the optional project.write permission",
+      groups: {
+        style: "Style", features: "Features", colors: "Colors", kinds: "Bracket kinds", arrows: "Arrows & lambdas",
+        backgrounds: "Backgrounds", unmatched: "Unmatched", pair: "Caret pair", scope: "Scope", blocks: "Blocks",
+        indentLook: "Indent look", indentWidth: "Indent width", indentError: "Broken indentation",
+        varColor: "Variable coloring", varSkip: "Variable skips", doc: "Doc comments", avoid: "Avoid colors", advanced: "Tags & limits",
+      },
+      options: {},
+    },
+  };
+
+  // Fields in display order: [groupKey, fieldKey, …]. Field metadata
+  // (titles, kinds, options, bounds) arrives from the plugin with `state`.
+  const LAYOUT = [
+    ["style", "preset", "palette"],
+    ["features", "brackets", "indents", "indentsReach", "variables", "caretMatch", "tagNames"],
+    ["colors", "customColors", "colors", "lightThemeDarken", "generatorHue", "generatorLuminosity",
+      "bracketsPalette", "indentsPalette", "variablesPalette", "roundBracketsPalette", "squareBracketsPalette",
+      "curlyBracketsPalette", "angleBracketsPalette"],
+    ["kinds", "roundBrackets", "squareBrackets", "curlyBrackets", "angleBrackets", "angleBracketsMode",
+      "bracketDepthPerKind", "bracketsSkipFirstLevel"],
+    ["arrows", "arrows", "arrowTokens", "anonymousFunctions"],
+    ["backgrounds", "bracketTintOpacity", "bracketBackgroundOpacity", "bracketBackgroundMode"],
+    ["unmatched", "highlightUnmatched", "unmatchedColor"],
+    ["pair", "caretMatchStyle", "caretMatchOpacity", "caretMatchTextColor"],
+    ["scope", "scopeHighlight", "scopeIndent", "scopeRestrain", "scopeTarget", "scopeOpacity",
+      "scopeRestrainStrength", "scopeRestrainColor", "scopeClearOnEdit"],
+    ["blocks", "blockFill", "blockFillOpacity", "blockSkipTopLevel"],
+    ["indentLook", "indentGuideOpacity", "indentGuideColor", "indentBaseTint", "indentGuideFade",
+      "indentStyle", "indentOpacity", "indentCurrentStyle", "indentCurrentOpacity"],
+    ["indentWidth", "indentWidthAuto", "indentWidth", "indentIgnoreLinesStartingWith"],
+    ["indentError", "indentErrorHighlight", "indentErrorColor", "indentErrorOpacity"],
+    ["varColor", "variablesColorMode", "variablesColors", "variablesNeighborDistinct", "variablesNeighborLines",
+      "variablesBackgroundMode"],
+    ["varSkip", "variablesMinLength", "variablesSkipKeywords", "variablesSkipCapitalized", "variablesSkipCalls",
+      "variablesSkipTypes"],
+    ["doc", "variablesDocParams", "variablesDocTint"],
+    ["avoid", "variablesAvoidColors", "variablesAvoidHue"],
+    ["advanced", "tagNameExtensions", "tagNameBackgroundOpacity", "skipComments", "skipStrings",
+      "maxFileSize", "disabledExtensions"],
+  ];
+
+  const t = () => I18N[state.lang] || I18N.zh;
+  const field = (key) => state.fields.find((f) => f.key === key);
+  const stored = (key) => (key in edits ? edits[key] : (state.settings[key] ?? null));
+  const shown = (key) => { const v = stored(key); return v === null ? DEFAULTS[key] : v; };
+  const differs = (key) => stored(key) !== null && stored(key) !== DEFAULTS[key];
+  const optionLabel = (o) => (t().options && t().options[o]) || o;
+
+  function sendMessage(msg) { openidea.postMessage(JSON.stringify(msg)); }
+
+  // --- Rendering -------------------------------------------------------------
+  function build() {
+    const page = $("page");
+    page.textContent = "";
+    const query = $("search").value.trim().toLowerCase();
+    let shownCount = 0;
+    for (const [groupKey, ...keys] of LAYOUT) {
+      const rows = keys.map((key) => buildRow(key)).filter((r) => r);
+      const visible = rows.filter((r) => !r.classList.contains("hide"));
+      if (!rows.length) continue;
+      const h = document.createElement("div");
+      h.className = "group";
+      h.textContent = t().groups[groupKey] || groupKey;
+      h.dataset.group = groupKey;
+      if (!visible.length) h.classList.add("hide");
+      page.appendChild(h);
+      rows.forEach((r) => page.appendChild(r));
+      shownCount += visible.length;
+    }
+    const any = document.createElement("div");
+    any.className = "empty"; any.id = "empty";
+    any.textContent = t().empty;
+    any.style.display = shownCount ? "none" : "block";
+    page.appendChild(any);
+    refresh();
+  }
+
+  function buildRow(key) {
+    const f = field(key);
+    if (!f) return null;
+    const row = document.createElement("div");
+    row.className = "row"; row.dataset.key = key;
+    const label = document.createElement("label");
+    const title = document.createElement("span"); title.className = "t";
+    const desc = document.createElement("span"); desc.className = "d";
+    row.appendChild(label); label.appendChild(title); label.appendChild(desc);
+    const ctl = document.createElement("div"); ctl.className = "ctl";
+    row.appendChild(ctl);
+    const lang = state.lang;
+    title.textContent = lang === "zh" ? f.zh : f.en;
+    desc.textContent = lang === "zh" ? f.descZh : f.descEn;
+    const value = shown(key);
+    if (f.kind === "bool") {
+      const input = document.createElement("input");
+      input.type = "checkbox"; input.checked = !!value;
+      input.addEventListener("change", () => edit(key, input.checked));
+      ctl.appendChild(input);
+    } else if (f.kind === "enum") {
+      const select = document.createElement("select");
+      for (const o of f.options) {
+        const opt = document.createElement("option");
+        opt.value = o; opt.textContent = `${optionLabel(o)} (${o})`;
+        select.appendChild(opt);
+      }
+      select.value = String(value);
+      select.addEventListener("change", () => edit(key, select.value));
+      ctl.appendChild(select);
+    } else if (f.kind === "number") {
+      const range = document.createElement("input");
+      range.type = "range"; range.min = f.min; range.max = f.max;
+      range.step = f.integer ? 1 : 1;
+      range.value = Number(value);
+      const out = document.createElement("output");
+      out.textContent = String(value);
+      range.addEventListener("input", () => { out.textContent = range.value; });
+      range.addEventListener("change", () => edit(key, Number(range.value)));
+      ctl.appendChild(range); ctl.appendChild(out);
+    } else if (f.kind === "color") {
+      const input = document.createElement("input");
+      input.type = "color"; input.value = /^#[0-9a-fA-F]{6}$/.test(value) ? value : "#ff1744";
+      const text = document.createElement("input");
+      text.type = "text"; text.value = value; text.style.maxWidth = "110px";
+      input.addEventListener("input", () => { text.value = input.value; edit(key, input.value); });
+      text.addEventListener("change", () => {
+        const v = text.value.trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(v)) { input.value = v; edit(key, v); }
+      });
+      ctl.appendChild(input); ctl.appendChild(text);
+    } else {
+      const input = document.createElement("input");
+      input.type = "text"; input.value = value === null || value === undefined ? "" : String(value);
+      input.addEventListener("change", () => edit(key, input.value));
+      ctl.appendChild(input);
+    }
+    const reset = document.createElement("button");
+    reset.className = "reset"; reset.textContent = t().resetField;
+    reset.addEventListener("click", () => { edit(key, null); });
+    ctl.appendChild(reset);
+    return row;
+  }
+
+  // Records one local edit; `null` drops the override (back to default).
+  function edit(key, value) {
+    if (value === null) {
+      delete edits[key];
+      if (key in state.settings) { edits[key] = null; }
+    } else {
+      edits[key] = value;
+    }
+    rebuildRow(key);
+    refresh();
+  }
+
+  function rebuildRow(key) {
+    const page = $("page");
+    const old = page.querySelector(`.row[data-key="${key}"]`);
+    if (!old) return;
+    const row = buildRow(key);
+    if (row) page.replaceChild(row, old);
+  }
+
+  function refresh() {
+    // Per-row modified marks and field reset buttons.
+    for (const row of document.querySelectorAll(".row")) {
+      const key = row.dataset.key;
+      const mod = differs(key);
+      row.classList.toggle("modified", mod);
+      const reset = row.querySelector(".reset");
+      if (reset) reset.classList.toggle("hide", !mod);
+      const title = row.querySelector(".t");
+      if (title) title.textContent = `${title.textContent.replace(/ ✎$/, "")}${mod ? " ✎" : ""}`;
+      const searchHit = !$("search").value.trim()
+        || row.textContent.toLowerCase().includes($("search").value.trim().toLowerCase())
+        || key.toLowerCase().includes($("search").value.trim().toLowerCase());
+      row.classList.toggle("hide", !searchHit);
+    }
+    // Group headers follow their rows.
+    const groups = document.querySelectorAll(".group");
+    for (const h of groups) {
+      const next = h.nextElementSibling;
+      const any = (() => {
+        let el = next;
+        while (el && !el.classList.contains("group")) {
+          if (el.classList.contains("row") && !el.classList.contains("hide")) return true;
+          el = el.nextElementSibling;
+        }
+        return false;
+      })();
+      h.classList.toggle("hide", !any);
+    }
+    const n = Object.keys(edits).length;
+    $("count").textContent = t().count(n, state.fields.length);
+    $("count").style.display = n ? "" : "none";
+    $("apply").disabled = n === 0;
+    $("reset").disabled = n === 0 && Object.keys(state.settings).length === 0;
+  }
+
+  function notice(message, kind) {
+    const el = $("notice");
+    el.textContent = message || "";
+    el.className = kind === "err" ? "err" : "";
+    el.style.color = kind === "err" ? "var(--openidea-danger)" : "var(--openidea-info)";
+    if (message) setTimeout(() => { if (el.textContent === message) el.textContent = ""; }, 4000);
+  }
+
+  function applyLang() {
+    document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+    $("lang").textContent = state.lang === "zh" ? "EN" : "中文";
+    $("lang").title = state.lang === "zh" ? "切换为英文界面" : "Switch to Chinese";
+    $("search").placeholder = t().search;
+    $("reset").textContent = t().reset;
+    $("apply").textContent = t().apply;
+    $("preview").textContent = t().preview;
+    $("hint").textContent = t().hint;
+    $("preview").title = t().previewHint;
+    build();
+  }
+
+  // --- Events ----------------------------------------------------------------
+  $("lang").addEventListener("click", () => {
+    const next = state.lang === "zh" ? "en" : "zh";
+    sendMessage({ op: "save-lang", lang: next });
+    // Optimistic: the state push confirms it.
+    state.lang = next;
+    applyLang();
+  });
+  $("search").addEventListener("input", refresh);
+  $("reset").addEventListener("click", () => {
+    edits = {};
+    sendMessage({ op: "reset-defaults" });
+  });
+  $("apply").addEventListener("click", () => {
+    if (!Object.keys(edits).length) return;
+    const values = {};
+    for (const [k, v] of Object.entries(edits)) values[k] = v === null ? null : v;
+    sendMessage({ op: "save-settings", values });
+    edits = {};
+  });
+  $("preview").addEventListener("click", () => sendMessage({ op: "preview", lang: "typescript" }));
+
+  openidea.onMessage((raw) => {
+    let msg;
+    try { msg = JSON.parse(raw); } catch { return; }
+    if (msg.op === "state") {
+      state.lang = msg.lang === "en" ? "en" : "zh";
+      state.settings = msg.settings || {};
+      state.fields = msg.fields || [];
+      // Drop local edits the plugin already stored (they were applied).
+      for (const k of Object.keys(edits)) {
+        if (JSON.stringify(edits[k]) === JSON.stringify(state.settings[k])) delete edits[k];
+      }
+      applyLang();
+    } else if (msg.op === "notice") {
+      notice(msg.message, msg.kind);
+    }
+  });
+
+  sendMessage({ op: "refresh" });
+})();
+</script>
+</body>
+</html>
