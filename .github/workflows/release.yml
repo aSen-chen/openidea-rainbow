@@ -26,7 +26,7 @@ jobs:
           v="${GITHUB_REF_NAME#v}"
           d="asen-chen.rainbow-$v"
           mkdir -p "$d/dist"
-          cp -R plugin.toml locales web docs README.md README.zh-CN.md assets "$d/"
+          cp -R plugin.toml locales web docs README.md LICENSE assets "$d/"
           cp target/wasm32-wasip2/release/openidea_plugin_asen_chen_rainbow.wasm "$d/dist/plugin.wasm"
           tar czf "$d.tar.gz" "$d"
       - name: Sign package

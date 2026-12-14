@@ -2,9 +2,7 @@
 
 Rust WASM plugin (`wasm32-wasip2`) for OpenIDEA: rainbow brackets, indents,
 variables. Settings live in a bilingual in-plugin tool window (see
-`web/index.html`). The scanner/render pipeline began from a prior MIT-licensed
-rainbow-coloring plugin and was substantially rebuilt into this standalone
-plugin; no shipped file names or credits that project.
+`web/index.html`).
 
 ## Layout
 - `src/lib.rs`: plugin entry, settings cache, file bookkeeping.
