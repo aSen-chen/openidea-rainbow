@@ -1,0 +1,13 @@
+{
+  "Rainbow": "彩虹括号",
+  "Rainbow: Refresh Current File": "Rainbow：刷新当前文件",
+  "Rainbow: Refresh All Editors": "Rainbow：刷新所有编辑器",
+  "Rainbow: Open Preview": "Rainbow：打开预览",
+  "Rainbow: Open Settings": "Rainbow：打开设置",
+  "Rainbow: Highlight Current Scope (toggle)": "Rainbow：高亮当前作用域（切换）",
+  "Rainbow: Dim Outside Current Scope (toggle)": "Rainbow：暗显当前作用域外（切换）",
+  "Rainbow: Clear Scope Highlight": "Rainbow：清除作用域高亮",
+  "Rainbow: List Palettes": "Rainbow：列出调色板",
+  "Rainbow: Reset to Defaults": "Rainbow：恢复默认设置",
+  "tools": "工具"
+}

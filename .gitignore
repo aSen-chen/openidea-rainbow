@@ -1,0 +1,10 @@
+.vscode
+.idea
+.DS_Store
+sdk/openidea-plugin/target/
+target/
+dist/
+bench-data/
+.idea/
+.openidea/
+.serena/
