@@ -87,34 +87,12 @@
   let edits = {};
   // Page-side defaults shown when the plugin has no stored value; mirrors
   // Settings::load's built-in defaults (indents intentionally off).
+  // Only the eleven fields shown on the page live here; everything the
+  // plugin hides keeps its built-in default and is not editable.
   const DEFAULTS = {
-    preset: "reference", palette: "rainbow-brackets",
-    brackets: true, indents: false, indentsReach: "all", variables: true, caretMatch: true, tagNames: false,
-    customColors: "", colors: 5, lightThemeDarken: 35,
-    generatorHue: "palette", generatorLuminosity: "auto",
-    bracketsPalette: "inherit", indentsPalette: "indent-rainbow-pastel", variablesPalette: "variables",
-    roundBracketsPalette: "inherit", squareBracketsPalette: "inherit", curlyBracketsPalette: "inherit", angleBracketsPalette: "inherit",
-    roundBrackets: true, squareBrackets: true, curlyBrackets: true, angleBrackets: true, angleBracketsMode: "generics",
-    bracketDepthPerKind: true, bracketsSkipFirstLevel: false,
-    arrows: true, arrowTokens: "auto", anonymousFunctions: true,
-    bracketTintOpacity: 35, bracketBackgroundOpacity: 20, bracketBackgroundMode: "none",
-    highlightUnmatched: true, unmatchedColor: "#ff1744",
-    caretMatchStyle: "tint", caretMatchOpacity: 45, caretMatchTextColor: "auto",
-    scopeHighlight: false, scopeIndent: false, scopeRestrain: false, scopeTarget: "block",
-    scopeOpacity: 6, scopeRestrainStrength: 55, scopeRestrainColor: "#7f7f7f", scopeClearOnEdit: false,
-    blockFill: "none", blockFillOpacity: 6, blockSkipTopLevel: false,
-    indentGuideOpacity: 20, indentGuideColor: "bracket", indentBaseTint: true, indentGuideFade: false,
-    indentStyle: "block", indentOpacity: 0, indentCurrentStyle: "guide", indentCurrentOpacity: 0,
-    indentWidthAuto: true, indentWidth: 4, indentIgnoreLinesStartingWith: "//, *",
-    indentErrorHighlight: true, indentErrorColor: "#802020", indentErrorOpacity: 30,
-    variablesColorMode: "palette", variablesColors: 12, variablesNeighborDistinct: true, variablesNeighborLines: 3,
-    variablesBackgroundMode: "none", variablesMinLength: 2,
-    variablesSkipKeywords: true, variablesSkipCapitalized: true, variablesSkipCalls: true, variablesSkipTypes: true,
-    variablesDocParams: true, variablesDocTint: 45,
-    variablesAvoidColors: "#cf8e6d, #56a8f5, #6aab73, #2aacb8", variablesAvoidHue: 22,
-    tagNameExtensions: "html,htm,xml,xhtml,svg,vue,svelte,jsx,tsx,xaml,axaml,plist",
-    tagNameBackgroundOpacity: 15, skipComments: true, skipStrings: true,
-    maxFileSize: 50000000, disabledExtensions: "",
+    brackets: true, indents: false, indentStyle: "block", indentOpacity: 0,
+    variables: true, caretMatch: true,
+    skipComments: true, skipStrings: true, disabledExtensions: "",
   };
 
   // --- UI strings ------------------------------------------------------------
@@ -130,24 +108,11 @@
       langSaved: (l) => (l === "zh" ? "界面语言：中文" : "界面语言：English"),
       previewHint: "预览需要可选权限 project.write",
       groups: {
-        style: "样式", features: "功能", colors: "颜色", kinds: "括号种类", arrows: "箭头与匿名函数",
-        backgrounds: "背景", unmatched: "未闭合括号", pair: "光标括号对", scope: "作用域", blocks: "块填充",
-        indentLook: "缩进外观", indentWidth: "缩进宽度", indentError: "错误缩进",
-        varColor: "变量着色", varSkip: "变量跳过", doc: "文档注释", avoid: "避让颜色", advanced: "标签与限制",
+        features: "功能", indentLook: "缩进外观", advanced: "例外",
       },
       // Enum option labels (shown next to the raw value).
       options: {
-        "none": "无", "selected": "光标处", "all": "全部", "current": "光标块", "off": "关闭",
-        "reference": "参考（上游默认）", "comfort": "舒适（深色）", "comfort-light": "舒适（浅色）",
-        "night": "夜间", "minimal": "极简", "focus": "专注", "intellij": "IntelliJ", "ocean": "海洋",
-        "forest": "森林", "nord": "Nord", "dracula": "Dracula", "catppuccin": "Catppuccin",
-        "gruvbox": "Gruvbox", "solarized-light": "Solarized 浅色", "colorblind": "色盲友好", "vivid": "鲜艳",
-        "line": "细线", "block": "色块", "guide": "单列线", "full": "整段缩进",
-        "bracket": "括号色", "indent": "缩进色", "generics": "仅泛型", "inverse": "反转", "tint": "底色",
-        "distinct": "独立色相", "palette": "调色板", "related": "周边块",
-        "auto": "自动", "bright": "明亮", "light": "浅", "dark": "深", "random": "随机",
-        "red": "红", "orange": "橙", "yellow": "黄", "green": "绿", "blue": "蓝", "purple": "紫", "pink": "粉",
-        "monochrome": "单色", "inherit": "跟随主色板",
+        "line": "细线", "block": "色块",
       },
     },
     en: {
@@ -161,10 +126,7 @@
       langSaved: (l) => (l === "zh" ? "界面语言：中文" : "UI language: English"),
       previewHint: "Preview needs the optional project.write permission",
       groups: {
-        style: "Style", features: "Features", colors: "Colors", kinds: "Bracket kinds", arrows: "Arrows & lambdas",
-        backgrounds: "Backgrounds", unmatched: "Unmatched", pair: "Caret pair", scope: "Scope", blocks: "Blocks",
-        indentLook: "Indent look", indentWidth: "Indent width", indentError: "Broken indentation",
-        varColor: "Variable coloring", varSkip: "Variable skips", doc: "Doc comments", avoid: "Avoid colors", advanced: "Tags & limits",
+        features: "Features", indentLook: "Indent look", advanced: "Exceptions",
       },
       options: {},
     },
@@ -173,32 +135,9 @@
   // Fields in display order: [groupKey, fieldKey, …]. Field metadata
   // (titles, kinds, options, bounds) arrives from the plugin with `state`.
   const LAYOUT = [
-    ["style", "preset", "palette"],
-    ["features", "brackets", "indents", "indentsReach", "variables", "caretMatch", "tagNames"],
-    ["colors", "customColors", "colors", "lightThemeDarken", "generatorHue", "generatorLuminosity",
-      "bracketsPalette", "indentsPalette", "variablesPalette", "roundBracketsPalette", "squareBracketsPalette",
-      "curlyBracketsPalette", "angleBracketsPalette"],
-    ["kinds", "roundBrackets", "squareBrackets", "curlyBrackets", "angleBrackets", "angleBracketsMode",
-      "bracketDepthPerKind", "bracketsSkipFirstLevel"],
-    ["arrows", "arrows", "arrowTokens", "anonymousFunctions"],
-    ["backgrounds", "bracketTintOpacity", "bracketBackgroundOpacity", "bracketBackgroundMode"],
-    ["unmatched", "highlightUnmatched", "unmatchedColor"],
-    ["pair", "caretMatchStyle", "caretMatchOpacity", "caretMatchTextColor"],
-    ["scope", "scopeHighlight", "scopeIndent", "scopeRestrain", "scopeTarget", "scopeOpacity",
-      "scopeRestrainStrength", "scopeRestrainColor", "scopeClearOnEdit"],
-    ["blocks", "blockFill", "blockFillOpacity", "blockSkipTopLevel"],
-    ["indentLook", "indentGuideOpacity", "indentGuideColor", "indentBaseTint", "indentGuideFade",
-      "indentStyle", "indentOpacity", "indentCurrentStyle", "indentCurrentOpacity"],
-    ["indentWidth", "indentWidthAuto", "indentWidth", "indentIgnoreLinesStartingWith"],
-    ["indentError", "indentErrorHighlight", "indentErrorColor", "indentErrorOpacity"],
-    ["varColor", "variablesColorMode", "variablesColors", "variablesNeighborDistinct", "variablesNeighborLines",
-      "variablesBackgroundMode"],
-    ["varSkip", "variablesMinLength", "variablesSkipKeywords", "variablesSkipCapitalized", "variablesSkipCalls",
-      "variablesSkipTypes"],
-    ["doc", "variablesDocParams", "variablesDocTint"],
-    ["avoid", "variablesAvoidColors", "variablesAvoidHue"],
-    ["advanced", "tagNameExtensions", "tagNameBackgroundOpacity", "skipComments", "skipStrings",
-      "maxFileSize", "disabledExtensions"],
+    ["features", "brackets", "indents", "variables", "caretMatch"],
+    ["indentLook", "indentStyle", "indentOpacity"],
+    ["advanced", "skipComments", "skipStrings", "disabledExtensions"],
   ];
 
   const t = () => I18N[state.lang] || I18N.zh;

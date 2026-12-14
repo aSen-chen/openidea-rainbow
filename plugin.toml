@@ -72,17 +72,18 @@ category = "Rainbow"
 kinds = ["syntax-decorations"]
 languages = ["*"]
 
-# Bilingual settings tool window (中文 default, 中/EN button on the page).
+# Bilingual settings tool window (Chinese default with a 中/EN switch).
 [[contributes.views]]
 id = "rainbow-settings"
 title = "Rainbow"
-icon = "toolwindow-services"
+icon = "assets/toolwindow.svg"
 location = "bottom"
 web = "web/index.html"
 
 [[contributes.keymaps]]
 command = "settings"
 key = "Ctrl+Alt+R"
+mac = "Meta+Alt+R"
 
 [[contributes.menus]]
 menu = "tools"

@@ -26,7 +26,7 @@ fn fuzz_public_entry() {
             crate::panel::Kind::Number { min, max, .. } => {
                 vec![format!("{min}"), format!("{max}"), format!("{}", ((*min + *max) / 2.0) as i64)]
             }
-            crate::panel::Kind::Color | crate::panel::Kind::Text => continue,
+            crate::panel::Kind::Text => continue,
         };
         keys.push((f.key.to_owned(), vals));
     }
