@@ -8,3 +8,5 @@ bench-data/
 .idea/
 .openidea/
 .serena/
+
+*.oiplugin
