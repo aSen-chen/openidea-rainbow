@@ -2,8 +2,6 @@
 
 Rainbow brackets, indentation and variables for OpenIDEA — with a bilingual settings tool window (中文 default, one-click 中/EN switch).
 
-Inspired by [Rainbow Brackets](https://plugins.jetbrains.com/plugin/10080-rainbow-brackets/), [Indent Rainbow](https://plugins.jetbrains.com/plugin/13308-indent-rainbow) and [Rainbow Variable](https://plugins.jetbrains.com/plugin/17748-rainbow-variable).
-
 ## Features
 
 - **Brackets**: `()`, `[]`, `{}` and generic `<>` colored by nesting depth, in every language the editor parses. Python gets bracket tints automatically.
@@ -38,4 +36,4 @@ cargo build --release --target wasm32-wasip2
 
 ## License
 
-MIT, based on [openidea-rainbow-things](https://github.com/hwajin-me/openidea-rainbow-things) © hwajin.lee.
+MIT — see [LICENSE](LICENSE).

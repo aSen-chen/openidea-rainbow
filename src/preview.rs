@@ -15,7 +15,7 @@ pub(crate) fn sample(lang: &str) -> (&'static str, &'static str) {
     }
 }
 
-const TYPESCRIPT: &str = r#"// Rainbow Things preview: change settings, this file updates.
+const TYPESCRIPT: &str = r#"// Rainbow preview: change settings, this file updates.
 const total = (items: Item[]) => items.map((item) => item.price * item.qty).reduce((a, b) => a + b, 0);
 
 function render(user: User, orders: Map<string, Order[]>) {
@@ -38,7 +38,7 @@ const unmatched = [1, 2);
 const view = <div className="a"><span>{(x) => <b>{x}</b>}</span></div>;
 "#;
 
-const KOTLIN: &str = r#"// Rainbow Things preview: change settings, this file updates.
+const KOTLIN: &str = r#"// Rainbow preview: change settings, this file updates.
 fun main() {
     val prices = listOf(1, 2, 3).map { x -> x * 2 }.filter(fun(y: Int): Boolean { return y > 2 })
     val names = mapOf("a" to listOf(1, 2), "b" to listOf(3))
@@ -50,7 +50,7 @@ fun main() {
 }
 "#;
 
-const JAVA: &str = r#"// Rainbow Things preview: change settings, this file updates.
+const JAVA: &str = r#"// Rainbow preview: change settings, this file updates.
 class Preview {
     static int total(List<Map<String, Integer>> rows) {
         return rows.stream().map(row -> row.get("qty") * (row.get("price") + 1)).reduce(0, (a, b) -> a + b);
@@ -66,7 +66,7 @@ class Preview {
 }
 "#;
 
-const RUST: &str = r#"// Rainbow Things preview: change settings, this file updates.
+const RUST: &str = r#"// Rainbow preview: change settings, this file updates.
 fn main() {
     let add = |a: i32, b: i32| a + b;
     let values: Vec<Vec<i32>> = (0..10).map(|x| vec![add(x, 1)]).filter(|v| v[0] % 2 == 0).collect();
@@ -81,7 +81,7 @@ fn main() {
 }
 "#;
 
-const GO: &str = r#"// Rainbow Things preview: change settings, this file updates.
+const GO: &str = r#"// Rainbow preview: change settings, this file updates.
 package main
 
 func main() {
@@ -98,7 +98,7 @@ func main() {
 "#;
 
 const PHP: &str = r#"<?php
-// Rainbow Things preview: change settings, this file updates.
+// Rainbow preview: change settings, this file updates.
 $double = fn($x) => $x * 2;
 $rows = ['apples' => [1, 2], 'pears' => [3]];
 foreach ($rows as $name => $values) {
@@ -109,7 +109,7 @@ foreach ($rows as $name => $values) {
 }
 "#;
 
-const PYTHON: &str = r#"# Rainbow Things preview: change settings, this file updates.
+const PYTHON: &str = r#"# Rainbow preview: change settings, this file updates.
 def render(user, orders):
     name, email = user["name"], user["email"]
     for key, items in orders.items():
@@ -120,7 +120,7 @@ def render(user, orders):
     return [(name, email)]
 "#;
 
-const HTML: &str = r#"<!-- Rainbow Things preview: change settings, this file updates. -->
+const HTML: &str = r#"<!-- Rainbow preview: change settings, this file updates. -->
 <html>
     <body>
         <div class="list">

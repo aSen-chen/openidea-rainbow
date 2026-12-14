@@ -1,22 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
-    <linearGradient id="rb" x1="0" y1="0" x2="128" y2="128">
-      <stop offset="0%" stop-color="#e5484d"/>
-      <stop offset="20%" stop-color="#f5a623"/>
-      <stop offset="40%" stop-color="#46a758"/>
-      <stop offset="60%" stop-color="#00a2c7"/>
-      <stop offset="80%" stop-color="#3e63dd"/>
-      <stop offset="100%" stop-color="#8e4ec6"/>
+    <linearGradient id="big" x1="52" y1="22" x2="52" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff5d5d"/>
+      <stop offset="30%" stop-color="#ffb648"/>
+      <stop offset="62%" stop-color="#4ade80"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="small" x1="84" y1="36" x2="84" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f472b6"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
     </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="28" fill="#18191c"/>
-  <g fill="none" stroke="url(#rb)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
-    <!-- [ -->
-    <path d="M40 30 H26 V98 H40"/>
-    <!-- { } -->
-    <path d="M54 28 C47 28 50 42 50 52 C50 60 46 64 40 64 C46 64 50 68 50 76 C50 86 47 100 54 100"/>
-    <path d="M74 28 C81 28 78 42 78 52 C78 60 82 64 88 64 C82 64 78 68 78 76 C78 86 81 100 74 100"/>
-    <!-- ] -->
-    <path d="M88 30 H102 V98 H88"/>
-  </g>
+  <rect width="128" height="128" rx="28" fill="#15161b"/>
+  <!-- left accent bars: two heights, warm colors -->
+  <rect x="12" y="42" width="8" height="44" rx="4" fill="#ff8a4c"/>
+  <rect x="12" y="56" width="8" height="18" rx="4" fill="#ffd166" opacity="0.7"/>
+  <!-- right accent bars: different heights, cool colors -->
+  <rect x="108" y="30" width="8" height="26" rx="4" fill="#38bdf8"/>
+  <rect x="108" y="64" width="8" height="34" rx="4" fill="#818cf8" opacity="0.85"/>
+  <!-- big rainbow brace (left, 主角) -->
+  <path d="M56 22 C45 22 48 42 48 53 C48 63 43 64 36 64 C43 64 48 65 48 75 C48 86 45 106 56 106"
+        fill="none" stroke="url(#big)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- smaller pink-purple brace (right, 中心对称但更小) -->
+  <path d="M76 36 C86 36 84 48 84 55 C84 61 88 64 93 64 C88 64 84 67 84 73 C84 80 86 92 76 92"
+        fill="none" stroke="url(#small)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- green accent dots between the braces -->
+  <circle cx="63" cy="64" r="4.5" fill="#4ade80"/>
+  <circle cx="70" cy="64" r="3" fill="#4ade80" opacity="0.5"/>
 </svg>

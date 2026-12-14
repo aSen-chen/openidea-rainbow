@@ -319,13 +319,13 @@ impl RainbowThings {
         // A command-toggled scope needs tag pairs and comments like the setting.
         let settings = crate::with_scope_mode(&self.settings(), self.scope_modes.get(path).copied());
         let Some(project) = host::project_of(path) else {
-            host::log(LogLevel::Info, &format!("rainbow-things: {path} is outside every project"));
+            host::log(LogLevel::Info, &format!("rainbow: {path} is outside every project"));
             return false;
         };
         let mut doc = match project.document(path) {
             Ok(d) => d,
             Err(e) => {
-                host::log(LogLevel::Info, &format!("rainbow-things: cannot read {path}: {e:?}"));
+                host::log(LogLevel::Info, &format!("rainbow: cannot read {path}: {e:?}"));
                 return false;
             }
         };
@@ -396,7 +396,7 @@ impl RainbowThings {
             return true;
         }
         if text.len() > 1_000_000 {
-            host::log(LogLevel::Info, &format!("rainbow-things: scanning {path} ({} bytes)", text.len()));
+            host::log(LogLevel::Info, &format!("rainbow: scanning {path} ({} bytes)", text.len()));
         }
         if huge {
             let text = std::mem::take(&mut doc.text);
@@ -409,7 +409,7 @@ impl RainbowThings {
                 state.window = window_around(l);
             }
             Self::build_window(&settings, state, path);
-            host::log(LogLevel::Info, &format!("rainbow-things: huge file ready: {path}"));
+            host::log(LogLevel::Info, &format!("rainbow: huge file ready: {path}"));
             return true;
         }
         let lang = Lang::for_path(path);
