@@ -1,13 +1,13 @@
 id = "asen-chen.rainbow"
 name = "Rainbow"
 version = "0.1.0"
-description = "Rainbow brackets, indentation guides, variables, lambdas and scope highlight."
+description = "Rainbow brackets, rainbow indentation, stable per-name variable colors and a caret bracket-pair highlight, with a bilingual settings window."
 description-file = "docs/overview.md"
 change-notes-file = "docs/change-notes.md"
 authors = ["aSen-chen"]
 license = "MIT"
 categories = ["tools"]
-engines.openidea = "^1.20"
+engines.openidea = "^1.21"
 wasm = "dist/plugin.wasm"
 icon = "assets/icon.svg"
 activation = ["on-language:*", "on-schedule:60", "on-view:rainbow-settings", "on-command:*"]
@@ -84,6 +84,16 @@ web = "web/index.html"
 command = "settings"
 key = "Ctrl+Alt+R"
 mac = "Meta+Alt+R"
+
+# A always-visible way in: the status bar item opens the settings window.
+[[contributes.statusBar]]
+id = "rainbow-settings"
+text = "彩虹括号"
+icon = "assets/toolwindow.svg"
+tooltip = "Rainbow 设置 / Settings"
+command = "settings"
+align = "right"
+priority = 50
 
 [[contributes.menus]]
 menu = "tools"
