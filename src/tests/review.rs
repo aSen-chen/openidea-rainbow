@@ -1,4 +1,4 @@
-// Regressions from the full review (0.14.6).
+// Regressions from the pre-release review.
 
 #[test]
 fn caret_and_static_sets_stay_within_the_host_limit_together() {
